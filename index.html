@@ -32,7 +32,7 @@
   .chip:hover{background:var(--hover)}
   .chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;color:#8A8F98}
   #boardTitle{overflow:hidden;text-overflow:ellipsis;max-width:30vw}
-  #presence{display:flex;align-items:center;height:32px;padding:0 4px;gap:0}
+  #presence{display:none;align-items:center;height:32px;padding:0 4px;gap:0}
   .pav{
     width:24px;height:24px;border-radius:50%;border:2px solid #fff;margin-inline-start:-6px;
     display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;flex:none;
@@ -67,6 +67,7 @@
   .tool.active{background:#111114;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
   .tool.active svg{stroke-width:1.7}
   .rsep{width:20px;height:1px;background:var(--line);margin:4px 0}
+  .swdot{width:18px;height:18px;border-radius:5px;box-shadow:0 0 0 1px rgba(0,0,0,.14), inset 0 0 0 1.5px rgba(255,255,255,.85)}
   .swlist{display:flex;flex-direction:column;gap:5px;padding:2px 0}
   .sw{width:20px;height:20px;border-radius:5px;border:1px solid rgba(0,0,0,.10);transition:transform .1s}
   .sw:hover{transform:scale(1.08)}
@@ -227,8 +228,11 @@
   <button class="tool" data-tool="pen" title="قلم (P)" aria-label="قلم">
     <svg viewBox="0 0 24 24"><path d="M4.5 19.5l1-3.6L16.4 5a1.9 1.9 0 012.7 2.7L8.1 18.6z"/></svg>
   </button>
+  <button class="tool" data-tool="eraser" title="ممحاة (E)" aria-label="ممحاة">
+    <svg viewBox="0 0 24 24"><path d="M8.5 19.5H19"/><path d="M5 15.5l7-7a2 2 0 012.8 0l2.7 2.7a2 2 0 010 2.8L11.5 20H8l-3-3a1 1 0 010-1.5z"/></svg>
+  </button>
   <div class="rsep"></div>
-  <div class="swlist" id="railSwatches"></div>
+  <button class="tool" id="colorBtn" title="اللون" aria-label="اللون"><span class="swdot" id="colorDot"></span></button>
   <button class="tool" id="plusBtn" title="المزيد" aria-label="المزيد">
     <svg viewBox="0 0 24 24"><path d="M12 5.5v13"/><path d="M5.5 12h13"/></svg>
   </button>
@@ -253,14 +257,15 @@
 
 <div class="pop" id="plusMenu">
   <button class="mi" data-tool="hl"><svg viewBox="0 0 24 24"><path d="M4 16.5l3.5 3.5 12-12-3.5-3.5z"/><path d="M3.5 21h8"/></svg>قلم تحديد<kbd>M</kbd></button>
-  <button class="mi" data-tool="eraser"><svg viewBox="0 0 24 24"><path d="M8.5 19.5H19"/><path d="M5 15.5l7-7a2 2 0 012.8 0l2.7 2.7a2 2 0 010 2.8L11.5 20H8l-3-3a1 1 0 010-1.5z"/></svg>ممحاة<kbd>E</kbd></button>
   <button class="mi" id="miImage"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17l4.5-4.5 3 3 3.5-3.5 3.5 3.5"/></svg>صورة من الجهاز<kbd>I</kbd></button>
-  <div class="msep"></div>
-  <div class="mlabel">الألوان</div>
-  <div class="palgrid" id="palGrid"></div>
   <div class="msep"></div>
   <button class="mi" id="miGrid"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>شبكة خفيفة</button>
   <button class="mi" id="miHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3a2.5 2.5 0 114 2.1c-.9.7-1.6 1.1-1.6 2.3"/><path d="M12 17.1h.01"/></svg>اختصارات ومساعدة</button>
+</div>
+
+<div class="pop" id="colorMenu" style="min-width:0;padding:8px">
+  <div class="mlabel" style="padding:0 2px 6px">اللون</div>
+  <div class="palgrid" id="colorGrid" style="padding:0;grid-template-columns:repeat(4,26px);gap:7px"></div>
 </div>
 
 <div class="pop" id="moreMenu">
@@ -1682,17 +1687,27 @@ $('#imageInput').addEventListener('change', e => {
 
 /* ================= rail ================= */
 function paintRail(){
-  const wrap = $('#railSwatches');
-  wrap.innerHTML = COLORS.slice(0,3).map(c =>
-    '<button class="sw' + (c === inkColor ? ' on' : '') + '" data-c="' + c + '" style="background:' + c + '" title="لون"></button>'
+  const dot = $('#colorDot');
+  if(dot) dot.style.background = inkColor;
+  const grid = $('#colorGrid');
+  if(grid) grid.innerHTML = COLORS.map(c =>
+    '<button class="sw' + (c === inkColor ? ' on' : '') + '" data-c="' + c +
+    '" style="background:' + c + ';width:26px;height:26px" aria-label="لون"></button>'
   ).join('');
 }
-$('#railSwatches').addEventListener('click', e => {
+$('#colorBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const open = $('#colorMenu').classList.contains('show');
+  closePops();
+  if(!open) showPopAt($('#colorMenu'), $('#colorBtn'));
+});
+$('#colorGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-c]');
   if(!b) return;
   inkColor = b.dataset.c;
   paintRail();
   if(sel.size) applyColor(inkColor);
+  closePops();
 });
 document.querySelectorAll('.tool[data-tool]').forEach(b => {
   b.addEventListener('click', () => {
@@ -1728,7 +1743,7 @@ $('#plusBtn').addEventListener('click', e => {
   e.stopPropagation();
   const open = $('#plusMenu').classList.contains('show');
   closePops();
-  if(!open){ showPopAt($('#plusMenu'), $('#plusBtn')); paintPalette(); }
+  if(!open){ showPopAt($('#plusMenu'), $('#plusBtn')); }
 });
 $('#plusMenu').addEventListener('click', e => {
   const t = e.target.closest('[data-tool]');
@@ -1736,18 +1751,6 @@ $('#plusMenu').addEventListener('click', e => {
   if(e.target.closest('#miImage')){ openImagePicker(null); closePops(); }
   if(e.target.closest('#miGrid')){ gridOn = !gridOn; closePops(); render(); }
   if(e.target.closest('#miHelp')){ closePops(); showPopAt($('#helpPanel'), $('#topright')); $('#helpPanel').style.left = 'auto'; $('#helpPanel').style.right = '10px'; }
-});
-function paintPalette(){
-  $('#palGrid').innerHTML = COLORS.map(c =>
-    '<button class="sw' + (c === inkColor ? ' on' : '') + '" data-c="' + c + '" style="background:' + c + '"></button>'
-  ).join('');
-}
-$('#palGrid').addEventListener('click', e => {
-  const b = e.target.closest('[data-c]');
-  if(!b) return;
-  inkColor = b.dataset.c;
-  paintRail(); paintPalette();
-  if(sel.size) applyColor(inkColor);
 });
 $('#shapeMenu').addEventListener('click', e => {
   const b = e.target.closest('[data-tool]');
@@ -1770,7 +1773,7 @@ $('#moreBtn').addEventListener('click', e => {
 });
 $('#btnCloseHelp').addEventListener('click', closePops);
 document.addEventListener('pointerdown', e => {
-  if(e.target.closest('.pop') || e.target.closest('#plusBtn') || e.target.closest('.tool[data-tool="shape"]') ||
+  if(e.target.closest('.pop') || e.target.closest('#plusBtn') || e.target.closest('#colorBtn') || e.target.closest('.tool[data-tool="shape"]') ||
      e.target.closest('#moreBtn') || e.target.closest('#boardChip') || e.target.closest('#presence')) return;
   closePops();
 }, true);
@@ -2065,17 +2068,8 @@ window.addEventListener('keyup', e => {
 });
 
 /* ================= presence demo ================= */
-let peerT0 = performance.now();
-const demoPeer = {id:'peer-demo', name:'سارة', color:'#7C5CFF', x:0, y:0};
-function tickPresence(){
-  const t = (performance.now() - peerT0) / 1000;
-  if(t > 90) return;
-  const bb = contentBBox() || {x:-300, y:-200, w:600, h:400};
-  demoPeer.x = bb.x + bb.w*0.45 + Math.cos(t*0.22) * Math.max(120, bb.w*0.32);
-  demoPeer.y = bb.y + bb.h*0.4 + Math.sin(t*0.29) * Math.max(80, bb.h*0.28);
-  presence.set(demoPeer);
-  setTimeout(tickPresence, 220);
-}
+/* presence layer stays in place but dormant: a real session feeds
+   presence.set({id, name, color, x, y}) and the cursor + avatar chip appear. */
 
 /* ================= lifecycle ================= */
 window.addEventListener('resize', resizeCanvas);
@@ -2095,7 +2089,6 @@ function init(){
   } else if(board.items.length){ fitView(); }
   else { view = {x: VW/2, y: VH/2, z: 1}; draw(); }
   paintHistory(); refreshSelBar(); renderBoards(); paintSave('saved');
-  tickPresence();
 }
 init();
 
