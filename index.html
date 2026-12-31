@@ -152,19 +152,13 @@
     font-family:inherit;line-height:1.4;white-space:pre-wrap;word-break:break-word;transform-origin:center center;
   }
 
-  /* ---------- toast + hint ---------- */
+  /* ---------- toast ---------- */
   #toast{
     position:fixed;z-index:80;bottom:26px;left:50%;transform:translateX(-50%) translateY(8px);
     background:#111114;color:#fff;padding:8px 15px;border-radius:8px;font-size:12px;
     opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;max-width:90vw;
   }
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  #hint{
-    position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;
-    color:#B4B9C0;font-size:13px;pointer-events:none;transition:opacity .3s;line-height:2;
-  }
-  #hint b{color:#8A8F98;font-weight:600}
-  #hint.hide{opacity:0}
 
   /* ---------- phone ---------- */
   @media (max-width:760px){
@@ -260,7 +254,6 @@
   <button class="mi" id="miImage"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17l4.5-4.5 3 3 3.5-3.5 3.5 3.5"/></svg>صورة من الجهاز<kbd>I</kbd></button>
   <div class="msep"></div>
   <button class="mi" id="miGrid"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>شبكة خفيفة</button>
-  <button class="mi" id="miHelp"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3a2.5 2.5 0 114 2.1c-.9.7-1.6 1.1-1.6 2.3"/><path d="M12 17.1h.01"/></svg>اختصارات ومساعدة</button>
 </div>
 
 <div class="pop" id="colorMenu" style="min-width:0;padding:8px">
@@ -284,22 +277,6 @@
     <button class="wide" id="btnNewBoard"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>لوحة جديدة</button>
     <button class="wide ghost" id="btnImport2"><svg viewBox="0 0 24 24"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M4.5 15v3a2 2 0 002 2h11a2 2 0 002-2v-3"/></svg>استيراد</button>
   </div>
-</div>
-
-<div class="pop" id="helpPanel" style="padding:14px;max-width:340px">
-  <div style="font-size:13px;font-weight:700;margin-bottom:2px">سبورة</div>
-  <div style="font-size:11.5px;color:#8A8F98;margin-bottom:10px;line-height:1.7">كل حاجة بتتحفظ لوحدها على جهازك. اسحب بإصبعك أو بالماوس وهتلاقي الحبر بيتحرك معاك.</div>
-  <div class="krow" style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:11.5px;color:#4A4F57"><span>تحديد</span><kbd style="color:#A0A5AD">V</kbd></div>
-  <div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:11.5px;color:#4A4F57"><span>قلم / قلم تحديد / ممحاة</span><kbd style="color:#A0A5AD">P · M · E</kbd></div>
-  <div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:11.5px;color:#4A4F57"><span>ملاحظة / مستطيل / دائرة / سهم</span><kbd style="color:#A0A5AD">N · R · O · A</kbd></div>
-  <div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:11.5px;color:#4A4F57"><span>تراجع / إعادة</span><kbd style="color:#A0A5AD">Ctrl+Z / Ctrl+Shift+Z</kbd></div>
-  <div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:11.5px;color:#4A4F57"><span>تكبير / تصغير</span><kbd style="color:#A0A5AD">Ctrl + عجلة</kbd></div>
-  <div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:11.5px;color:#4A4F57"><span>تعديل نص</span><kbd style="color:#A0A5AD">دبل كليك</kbd></div>
-  <div style="text-align:end;margin-top:10px"><button class="wide" id="btnCloseHelp" style="display:inline-flex;flex:none;padding:0 16px;height:30px">تمام</button></div>
-</div>
-
-<div id="hint">
-  ارسم بإصبعك أو بالماوس في أي مكان<br><b>P</b> قلم · <b>N</b> ملاحظة · <b>I</b> صورة
 </div>
 
 <div id="editor" contenteditable="true" spellcheck="false"></div>
@@ -864,7 +841,6 @@ function draw(){
   drawSelection();
   drawMarquee();
   paintZoom();
-  $('#hint').classList.toggle('hide', board.items.length > 0);
   positionSelBar();
 }
 
@@ -1750,7 +1726,6 @@ $('#plusMenu').addEventListener('click', e => {
   if(t){ setTool(t.dataset.tool); closePops(); return; }
   if(e.target.closest('#miImage')){ openImagePicker(null); closePops(); }
   if(e.target.closest('#miGrid')){ gridOn = !gridOn; closePops(); render(); }
-  if(e.target.closest('#miHelp')){ closePops(); showPopAt($('#helpPanel'), $('#topright')); $('#helpPanel').style.left = 'auto'; $('#helpPanel').style.right = '10px'; }
 });
 $('#shapeMenu').addEventListener('click', e => {
   const b = e.target.closest('[data-tool]');
@@ -1771,7 +1746,6 @@ $('#moreBtn').addEventListener('click', e => {
   $('#moreMenu').style.left = 'auto';
   $('#moreMenu').style.top = (r.bottom + 6) + 'px';
 });
-$('#btnCloseHelp').addEventListener('click', closePops);
 document.addEventListener('pointerdown', e => {
   if(e.target.closest('.pop') || e.target.closest('#plusBtn') || e.target.closest('#colorBtn') || e.target.closest('.tool[data-tool="shape"]') ||
      e.target.closest('#moreBtn') || e.target.closest('#boardChip') || e.target.closest('#presence')) return;
